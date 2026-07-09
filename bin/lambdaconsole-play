@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Play the configured sound for a given lambdaconsole event.
+# Usage: lambdaconsole-play <boot|wifi-connected|battery-low>
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
+# shellcheck disable=SC1091
+source "${SCRIPT_DIR}/lib/common.sh"
+
+event="${1:-}"
+
+case "$event" in
+boot)
+	enable_var=ENABLE_BOOT_SOUND
+	sound_var=SOUND_BOOT
+	;;
+wifi-connected)
+	enable_var=ENABLE_WIFI_SOUND
+	sound_var=SOUND_WIFI_CONNECTED
+	;;
+battery-low)
+	enable_var=ENABLE_BATTERY_LOW_SOUND
+	sound_var=SOUND_BATTERY_LOW
+	;;
+*)
+	echo "usage: $(basename "$0") <boot|wifi-connected|battery-low>" >&2
+	exit 2
+	;;
+esac
+
+lc_load_config
+
+enabled="${!enable_var:-true}"
+if [ "$enabled" != "true" ]; then
+	lc_log info "$event sound disabled ($enable_var=$enabled), skipping"
+	exit 0
+fi
+
+sound_file="${!sound_var:-}"
+if [ -z "$sound_file" ]; then
+	lc_log error "$sound_var is not set in $LAMBDACONSOLE_CONF"
+	exit 1
+fi
+
+lc_play_sound "$sound_file"

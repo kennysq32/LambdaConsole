@@ -1,0 +1,12 @@
+[Unit]
+Description=Periodic battery level check for lambdaconsole
+
+[Timer]
+OnBootSec=30
+# install.sh rewrites the line below to match BATTERY_POLL_INTERVAL from the
+# config file (default 60s if the config hasn't been customized).
+OnUnitActiveSec=@@BATTERY_POLL_INTERVAL@@
+Unit=lambdaconsole-battery-check.service
+
+[Install]
+WantedBy=timers.target

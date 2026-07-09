@@ -1,0 +1,10 @@
+[Unit]
+Description=Play lambdaconsole boot sound
+After=pipewire.service pipewire-pulse.service wireplumber.service pulseaudio.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/lambdaconsole/lambdaconsole-boot
+
+[Install]
+WantedBy=default.target

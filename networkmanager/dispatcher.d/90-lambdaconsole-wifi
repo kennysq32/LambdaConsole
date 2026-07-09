@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# NetworkManager dispatcher script: plays the lambdaconsole wifi-connected
+# sound. Installed to /etc/NetworkManager/dispatcher.d/90-lambdaconsole-wifi
+#
+# IMPORTANT: NetworkManager silently ignores dispatcher scripts that are not
+# owned root:root or not mode 755 -- install.sh sets this explicitly.
+#
+# NetworkManager invokes this as: 90-lambdaconsole-wifi <interface> <action>
+set -uo pipefail
+
+interface="${1:-}"
+action="${2:-}"
+
+lambdaconsole_play=/usr/local/lib/lambdaconsole/lambdaconsole-play
+
+[ -x "$lambdaconsole_play" ] || exit 0
+[ "$action" = "up" ] || exit 0
+[ -n "$interface" ] || exit 0
+
+iface_type="$(nmcli -t -g GENERAL.TYPE device show "$interface" 2>/dev/null || true)"
+[ "$iface_type" = "wifi" ] || exit 0
+
+"$lambdaconsole_play" wifi-connected

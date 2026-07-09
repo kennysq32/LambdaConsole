@@ -1,0 +1,41 @@
+# λConsole configuration
+# Installed to /etc/lambdaconsole/lambdaconsole.conf on first install.
+# install.sh will NOT overwrite this file once it exists -- edit freely.
+
+# Per-event enable/disable (true|false)
+ENABLE_BOOT_SOUND=true
+ENABLE_WIFI_SOUND=true
+ENABLE_BATTERY_LOW_SOUND=true
+
+# Playback volume, 0-100. Applied via the resolved audio backend.
+VOLUME=70
+
+# Sound file paths. Defaults point at the (silent-by-default) files under
+# /etc/lambdaconsole/sounds/ -- see /etc/lambdaconsole/sounds/README.md.
+SOUND_BOOT=/etc/lambdaconsole/sounds/boot.wav
+SOUND_WIFI_CONNECTED=/etc/lambdaconsole/sounds/wifi-connected.wav
+SOUND_BATTERY_LOW=/etc/lambdaconsole/sounds/battery-low.wav
+
+# Battery-low threshold, in percent. The sound fires once when capacity
+# drops to or below this value, and resets once capacity rises above
+# threshold + BATTERY_HYSTERESIS or the battery starts charging.
+BATTERY_LOW_THRESHOLD=15
+BATTERY_HYSTERESIS=5
+
+# How often (seconds) the battery-check timer polls. Also used to compute
+# OnUnitActiveSec for the systemd timer at install time.
+BATTERY_POLL_INTERVAL=60
+
+# Override if your board's power supply isn't named BAT0/BAT1. Leave empty
+# to auto-glob /sys/class/power_supply/BAT*. Example override:
+# BATTERY_SYSFS_PATH=/sys/class/power_supply/axp20x-battery
+BATTERY_SYSFS_PATH=
+
+# Audio backend: auto | pipewire | pulse | alsa
+# auto tries paplay, then pw-play, then aplay.
+AUDIO_BACKEND=auto
+
+# The user whose audio session/XDG_RUNTIME_DIR should be used for playback.
+# Set by install.sh to the user who ran it (or --user=<name>). Root-context
+# triggers (battery timer, NetworkManager dispatcher) sudo -u this user.
+LAMBDACONSOLE_USER=

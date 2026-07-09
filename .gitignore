@@ -1,0 +1,23 @@
+# Audio files are excluded by default -- real sound assets are user-provided,
+# not committed. The three silent placeholders under sounds/ are explicitly
+# un-ignored below. See sounds/README.md.
+*.wav
+*.mp3
+*.ogg
+*.flac
+!/sounds/boot.wav
+!/sounds/wifi-connected.wav
+!/sounds/battery-low.wav
+
+# Editor / OS cruft
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Local testing materials (sandbox setup notes, manual test checklists) --
+# machine-specific, not meant to be shared/tracked.
+/testing/
+
+# Claude Code local settings -- machine-specific.
+/.claude/

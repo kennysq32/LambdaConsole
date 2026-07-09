@@ -1,0 +1,22 @@
+name: shellcheck
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run ShellCheck
+        run: |
+          shellcheck \
+            install.sh \
+            uninstall.sh \
+            bin/lambdaconsole-play \
+            bin/lambdaconsole-boot \
+            bin/lambdaconsole-battery-check \
+            bin/lib/common.sh \
+            tools/validate-sounds.sh \
+            networkmanager/dispatcher.d/90-lambdaconsole-wifi
