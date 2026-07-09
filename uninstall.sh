@@ -68,7 +68,9 @@ echo "    'loginctl disable-linger ${TARGET_USER:-<user>}' if you no longer want
 if [ -n "$installed_pkgs" ]; then
 	echo
 	echo "==> install.sh installed these audio packages on your behalf:"
-	echo "$installed_pkgs" | sed 's/^/    - /'
+	while IFS= read -r pkg; do
+		printf '    - %s\n' "$pkg"
+	done <<< "$installed_pkgs"
 	echo "    They're left in place since other applications may depend on them."
 	echo "    Remove manually with 'apt remove <pkg>' if you no longer need them."
 fi
