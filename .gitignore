@@ -1,6 +1,11 @@
 # Audio files are excluded by default -- real sound assets are user-provided,
 # not committed. The three silent placeholders under sounds/ are explicitly
 # un-ignored below. See sounds/README.md.
+#
+# Exception: sounds/announce-time/*.wav are real Half-Life/HEV voice clips
+# (Valve/SourceSounds), deliberately committed despite the policy above --
+# see sounds/announce-time/README.md and the note in TODO.md before this
+# repo is made public.
 *.wav
 *.mp3
 *.ogg
@@ -8,6 +13,7 @@
 !/sounds/boot.wav
 !/sounds/wifi-connected.wav
 !/sounds/battery-low.wav
+!/sounds/announce-time/*.wav
 
 # Editor / OS cruft
 *.swp

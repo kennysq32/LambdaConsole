@@ -1,0 +1,10 @@
+[Unit]
+Description=Speak the current time on boot (lambdaconsole)
+After=pipewire.service pipewire-pulse.service wireplumber.service pulseaudio.service lambdaconsole-boot.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/lambdaconsole/lambdaconsole-announce-time
+
+[Install]
+WantedBy=default.target
