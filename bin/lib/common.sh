@@ -51,6 +51,21 @@ lc_resolve_backend() {
 	esac
 }
 
+# Find the battery's sysfs directory: BATTERY_SYSFS_PATH override if set,
+# otherwise the first /sys/class/power_supply/BAT* match. Shared by the
+# battery-low and charger-plugged/unplugged triggers. Echoes the path and
+# returns 0, or returns 1 if none found.
+lc_find_battery_path() {
+	if [ -n "${BATTERY_SYSFS_PATH:-}" ]; then
+		echo "$BATTERY_SYSFS_PATH"
+		return 0
+	fi
+	for bat in /sys/class/power_supply/BAT*; do
+		[ -d "$bat" ] && echo "$bat" && return 0
+	done
+	return 1
+}
+
 # Run a command as LAMBDACONSOLE_USER with that user's audio session
 # environment, when the caller is root. Falls back to running directly if
 # already running as the target user.

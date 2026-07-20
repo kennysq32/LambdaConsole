@@ -1,0 +1,5 @@
+# Installed to /etc/udev/rules.d/99-lambdaconsole-charger.rules by
+# install.sh. Fires charger-dispatch.sh on every power_supply state change;
+# the script itself de-dupes repeated events and works out plugged vs
+# unplugged -- see bin/charger-dispatch.sh and docs/TRIGGER-MECHANISMS.md.
+SUBSYSTEM=="power_supply", ACTION=="change", RUN+="/usr/local/lib/lambdaconsole/charger-dispatch.sh"

@@ -4,7 +4,7 @@ After=pipewire.service pipewire-pulse.service wireplumber.service pulseaudio.ser
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/lib/lambdaconsole/lambdaconsole-boot
+ExecStart=/usr/local/lib/lambdaconsole/boot.sh
 
 [Install]
 WantedBy=default.target

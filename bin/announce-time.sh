@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Invoked by the lambdaconsole-announce-time systemd --user unit at
-# login/boot. Speaks the current time by concatenating the numbered audio
-# segments in TIME_ANNOUNCE_SOUNDS_DIR -- see sounds/announce-time/README.md
-# for the exact file list.
+# login/boot, right after boot.sh. Speaks the current time by concatenating
+# the numbered audio segments in TIME_ANNOUNCE_SOUNDS_DIR -- see
+# sounds/announce-time/README.md for the exact file list.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"

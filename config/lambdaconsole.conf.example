@@ -6,6 +6,8 @@
 ENABLE_BOOT_SOUND=true
 ENABLE_WIFI_SOUND=true
 ENABLE_BATTERY_LOW_SOUND=true
+ENABLE_TIME_ANNOUNCE=true
+ENABLE_CHARGER_SOUND=true
 
 # Playback volume, 0-100. Applied via the resolved audio backend.
 VOLUME=70
@@ -15,6 +17,14 @@ VOLUME=70
 SOUND_BOOT=/etc/lambdaconsole/sounds/boot.wav
 SOUND_WIFI_CONNECTED=/etc/lambdaconsole/sounds/wifi-connected.wav
 SOUND_BATTERY_LOW=/etc/lambdaconsole/sounds/battery-low.wav
+SOUND_CHARGER_PLUGGED=/etc/lambdaconsole/sounds/charger-plugged.wav
+SOUND_CHARGER_UNPLUGGED=/etc/lambdaconsole/sounds/charger-unplugged.wav
+
+# Directory containing the spoken-time audio segments (hour numbers 1-12,
+# minute numbers, am/pm, intro/outro clips) played by the time-announce
+# event at boot, right after the boot sound. See
+# sounds/announce-time/README.md for the exact file list.
+TIME_ANNOUNCE_SOUNDS_DIR=/etc/lambdaconsole/sounds/announce-time
 
 # Battery-low threshold, in percent. The sound fires once when capacity
 # drops to or below this value, and resets once capacity rises above
@@ -27,7 +37,8 @@ BATTERY_HYSTERESIS=5
 BATTERY_POLL_INTERVAL=60
 
 # Override if your board's power supply isn't named BAT0/BAT1. Leave empty
-# to auto-glob /sys/class/power_supply/BAT*. Example override:
+# to auto-glob /sys/class/power_supply/BAT*. Used by both the battery-low
+# and charger-plugged/unplugged triggers. Example override:
 # BATTERY_SYSFS_PATH=/sys/class/power_supply/axp20x-battery
 BATTERY_SYSFS_PATH=
 

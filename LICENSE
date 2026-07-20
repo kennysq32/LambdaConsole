@@ -24,5 +24,7 @@ SOFTWARE.
 
 This license covers the code in this repository (shell scripts, systemd
 units, configuration templates, and documentation). It does NOT cover any
-third-party sound assets a user may choose to install alongside this
-software — see NOTICE.md and sounds/README.md.
+third-party sound assets, whether installed locally by a user or bundled
+directly in this repository (see sounds/announce-time/) — see NOTICE.md and
+sounds/README.md. Those audio files remain the property of their original
+copyright holders and are not licensed under these terms.

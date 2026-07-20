@@ -14,9 +14,13 @@ jobs:
           shellcheck \
             install.sh \
             uninstall.sh \
-            bin/lambdaconsole-play \
-            bin/lambdaconsole-boot \
-            bin/lambdaconsole-battery-check \
+            bin/boot.sh \
+            bin/wifi-connected.sh \
+            bin/battery-low.sh \
+            bin/announce-time.sh \
+            bin/charger-plugged.sh \
+            bin/charger-unplugged.sh \
+            bin/charger-dispatch.sh \
             bin/lib/common.sh \
             tools/validate-sounds.sh \
             networkmanager/dispatcher.d/90-lambdaconsole-wifi

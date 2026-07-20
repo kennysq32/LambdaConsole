@@ -1,14 +1,21 @@
 # Sound files
 
-This directory ships three **silent placeholder** WAV files:
+This directory ships **silent placeholder** WAV files:
 
 - `boot.wav`
 - `wifi-connected.wav`
 - `battery-low.wav`
+- `charger-plugged.wav`
+- `charger-unplugged.wav`
 
 They exist so a fresh `install.sh` run works out of the box (no missing-file
 errors) — but you will not hear anything until you replace them with real
 audio.
+
+The `announce-time/` subdirectory is a deliberate exception: it ships real
+audio (Half-Life/HEV-suit voice clips) for the spoken time-of-day
+announcement. See [`announce-time/README.md`](announce-time/README.md) for
+the asset list and a licensing caveat.
 
 ## Why no real sounds are bundled
 
@@ -33,9 +40,12 @@ Install your own files at:
 /etc/lambdaconsole/sounds/boot.wav
 /etc/lambdaconsole/sounds/wifi-connected.wav
 /etc/lambdaconsole/sounds/battery-low.wav
+/etc/lambdaconsole/sounds/charger-plugged.wav
+/etc/lambdaconsole/sounds/charger-unplugged.wav
 ```
 
-(or point `SOUND_BOOT`, `SOUND_WIFI_CONNECTED`, `SOUND_BATTERY_LOW` in
+(or point `SOUND_BOOT`, `SOUND_WIFI_CONNECTED`, `SOUND_BATTERY_LOW`,
+`SOUND_CHARGER_PLUGGED`, `SOUND_CHARGER_UNPLUGGED` in
 `/etc/lambdaconsole/lambdaconsole.conf` at files anywhere else). `install.sh`
 never overwrites these once they exist, so upgrading the project won't touch
 your sounds.

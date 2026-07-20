@@ -42,16 +42,23 @@ if [ -n "$TARGET_USER" ] && id "$TARGET_USER" >/dev/null 2>&1; then
 	target_uid="$(id -u "$TARGET_USER")"
 	sudo -u "$TARGET_USER" XDG_RUNTIME_DIR="/run/user/${target_uid}" \
 		systemctl --user disable --now lambdaconsole-boot.service 2>/dev/null || true
+	sudo -u "$TARGET_USER" XDG_RUNTIME_DIR="/run/user/${target_uid}" \
+		systemctl --user disable --now lambdaconsole-announce-time.service 2>/dev/null || true
 else
 	echo "WARNING: could not determine the target user; skipping systemd --user unit teardown (re-run with --user=<name>)" >&2
 fi
-rm -f /etc/systemd/user/lambdaconsole-boot.service
+rm -f /etc/systemd/user/lambdaconsole-boot.service /etc/systemd/user/lambdaconsole-announce-time.service
 
 systemctl disable --now lambdaconsole-battery-check.timer 2>/dev/null || true
 rm -f /etc/systemd/system/lambdaconsole-battery-check.timer /etc/systemd/system/lambdaconsole-battery-check.service
 systemctl daemon-reload
 
 rm -f /etc/NetworkManager/dispatcher.d/90-lambdaconsole-wifi
+
+rm -f /etc/udev/rules.d/99-lambdaconsole-charger.rules
+if command -v udevadm >/dev/null 2>&1; then
+	udevadm control --reload-rules 2>/dev/null || true
+fi
 
 rm -rf /usr/local/lib/lambdaconsole
 

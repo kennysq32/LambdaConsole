@@ -9,10 +9,12 @@ PREFIX_LIB=/usr/local/lib/lambdaconsole
 CONF_DIR=/etc/lambdaconsole
 CONF_FILE="${CONF_DIR}/lambdaconsole.conf"
 SOUNDS_DIR="${CONF_DIR}/sounds"
+ANNOUNCE_TIME_SOUNDS_DIR="${SOUNDS_DIR}/announce-time"
 PKG_MARKER_FILE="${CONF_DIR}/.installed-packages"
 SYSTEMD_USER_DIR=/etc/systemd/user
 SYSTEMD_SYSTEM_DIR=/etc/systemd/system
 NM_DISPATCHER_DIR=/etc/NetworkManager/dispatcher.d
+UDEV_RULES_DIR=/etc/udev/rules.d
 
 TARGET_USER=""
 for arg in "$@"; do
@@ -67,6 +69,13 @@ if systemctl is-active --quiet NetworkManager 2>/dev/null; then
 	have_nm=1
 else
 	echo "WARNING: NetworkManager not active; skipping wifi-connected trigger install (see docs/TRIGGER-MECHANISMS.md)"
+fi
+
+have_udev=0
+if command -v udevadm >/dev/null 2>&1; then
+	have_udev=1
+else
+	echo "WARNING: udevadm not found; skipping charger-plugged/unplugged trigger install"
 fi
 
 # Try to install a missing playback tool via apt, in priority order
@@ -139,7 +148,7 @@ fi
 [ "$have_backend" -eq 1 ] || echo "WARNING: no audio backend found (paplay/pw-play/aplay); sounds won't play until one is installed"
 
 # --- Directories ---
-mkdir -p "$CONF_DIR" "$SOUNDS_DIR" "${PREFIX_LIB}/lib"
+mkdir -p "$CONF_DIR" "$SOUNDS_DIR" "$ANNOUNCE_TIME_SOUNDS_DIR" "${PREFIX_LIB}/lib"
 
 # --- Config: install only if missing, never overwrite user edits ---
 if [ ! -e "$CONF_FILE" ]; then
@@ -156,7 +165,7 @@ else
 fi
 
 # --- Sound files: install placeholders only if missing ---
-for name in boot.wav wifi-connected.wav battery-low.wav; do
+for name in boot.wav wifi-connected.wav battery-low.wav charger-plugged.wav charger-unplugged.wav; do
 	dest="${SOUNDS_DIR}/${name}"
 	if [ ! -e "$dest" ]; then
 		cp "${REPO_DIR}/sounds/${name}" "$dest"
@@ -164,20 +173,31 @@ for name in boot.wav wifi-connected.wav battery-low.wav; do
 done
 cp "${REPO_DIR}/sounds/README.md" "${SOUNDS_DIR}/README.md"
 
+for src in "${REPO_DIR}"/sounds/announce-time/*.wav; do
+	dest="${ANNOUNCE_TIME_SOUNDS_DIR}/$(basename "$src")"
+	if [ ! -e "$dest" ]; then
+		cp "$src" "$dest"
+	fi
+done
+cp "${REPO_DIR}/sounds/announce-time/README.md" "${ANNOUNCE_TIME_SOUNDS_DIR}/README.md"
+
 # --- Code: always overwrite with the repo's current version ---
 install -m 644 "${REPO_DIR}/bin/lib/common.sh" "${PREFIX_LIB}/lib/common.sh"
-install -m 755 "${REPO_DIR}/bin/lambdaconsole-play" "${PREFIX_LIB}/lambdaconsole-play"
-install -m 755 "${REPO_DIR}/bin/lambdaconsole-boot" "${PREFIX_LIB}/lambdaconsole-boot"
-install -m 755 "${REPO_DIR}/bin/lambdaconsole-battery-check" "${PREFIX_LIB}/lambdaconsole-battery-check"
+for name in boot.sh wifi-connected.sh battery-low.sh announce-time.sh \
+	charger-plugged.sh charger-unplugged.sh charger-dispatch.sh; do
+	install -m 755 "${REPO_DIR}/bin/${name}" "${PREFIX_LIB}/${name}"
+done
 install -m 755 "${REPO_DIR}/tools/validate-sounds.sh" "${PREFIX_LIB}/validate-sounds.sh"
 
 # --- Boot trigger: systemd --user unit ---
 mkdir -p "$SYSTEMD_USER_DIR"
 install -m 644 "${REPO_DIR}/systemd/user/lambdaconsole-boot.service" "${SYSTEMD_USER_DIR}/lambdaconsole-boot.service"
+install -m 644 "${REPO_DIR}/systemd/user/lambdaconsole-announce-time.service" "${SYSTEMD_USER_DIR}/lambdaconsole-announce-time.service"
 
 loginctl enable-linger "$TARGET_USER"
 sudo -u "$TARGET_USER" XDG_RUNTIME_DIR="/run/user/${TARGET_UID}" systemctl --user daemon-reload
 sudo -u "$TARGET_USER" XDG_RUNTIME_DIR="/run/user/${TARGET_UID}" systemctl --user enable --now lambdaconsole-boot.service
+sudo -u "$TARGET_USER" XDG_RUNTIME_DIR="/run/user/${TARGET_UID}" systemctl --user enable --now lambdaconsole-announce-time.service
 
 # --- Battery trigger: systemd timer, poll interval from config ---
 battery_poll_interval="$(grep '^BATTERY_POLL_INTERVAL=' "$CONF_FILE" | cut -d= -f2)"
@@ -200,6 +220,16 @@ if [ "$have_nm" -eq 1 ]; then
 	echo "==> Installed NetworkManager dispatcher script"
 fi
 
+# --- Charger trigger: udev rule ---
+if [ "$have_udev" -eq 1 ]; then
+	mkdir -p "$UDEV_RULES_DIR"
+	install -m 644 \
+		"${REPO_DIR}/udev/rules.d/99-lambdaconsole-charger.rules" \
+		"${UDEV_RULES_DIR}/99-lambdaconsole-charger.rules"
+	udevadm control --reload-rules
+	echo "==> Installed udev rule for charger-plugged/unplugged"
+fi
+
 echo
 echo "==> Checking sound files"
 "${PREFIX_LIB}/validate-sounds.sh" "$SOUNDS_DIR" || true
@@ -207,12 +237,18 @@ echo "==> Checking sound files"
 echo
 echo "==> Install summary"
 echo "  boot sound:    enabled (systemd --user unit, user=$TARGET_USER)"
+echo "  time announce: enabled (systemd --user unit, user=$TARGET_USER)"
 if [ "$have_nm" -eq 1 ]; then
 	echo "  wifi sound:    enabled (NetworkManager dispatcher)"
 else
 	echo "  wifi sound:    NOT installed (NetworkManager not active)"
 fi
 echo "  battery sound: enabled (systemd timer, polling every ${battery_poll_interval}s)"
+if [ "$have_udev" -eq 1 ]; then
+	echo "  charger sound: enabled (udev rule)"
+else
+	echo "  charger sound: NOT installed (udevadm not found)"
+fi
 if [ -s "$PKG_MARKER_FILE" ]; then
 	echo "  packages installed for audio playback:"
 	sed 's/^/    - /' "$PKG_MARKER_FILE"

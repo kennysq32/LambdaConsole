@@ -5,11 +5,23 @@ covers where the idea came from and, importantly, what is and isn't included.
 
 ## What's in this repository
 
-Shell scripts, systemd units, a NetworkManager dispatcher script, and
-configuration templates that play a sound on three uConsole events: boot,
-wifi-connected, and battery-low. That's it. No audio files with any real
-content are committed here — see [`sounds/README.md`](sounds/README.md) for
-what actually ships and why.
+Shell scripts, systemd units, a NetworkManager dispatcher script, a udev
+rule, and configuration templates that play a sound on uConsole events:
+boot, wifi-connected, battery-low, and charger-plugged/unplugged, plus a
+spoken time-of-day announcement at boot. See
+[`sounds/README.md`](sounds/README.md) for what actually ships and why.
+
+**Exception to the "no real audio" policy below:** the time-announce event's
+sound segments under [`sounds/announce-time/`](sounds/announce-time/README.md)
+*are* real audio — Half-Life/HEV-suit voice clips (Valve Corporation /
+SourceSounds) — committed here deliberately at the repo owner's request. This
+is a scoped carve-out for that one directory, not a change to the policy for
+`boot.wav` / `wifi-connected.wav` / `battery-low.wav` /
+`charger-plugged.wav` / `charger-unplugged.wav`, which remain silent
+placeholders. See the note in [`TODO.md`](TODO.md) — this needs to be
+revisited before the repo is made public, since publicly redistributing
+Valve's copyrighted assets is a real legal exposure this project otherwise
+goes out of its way to avoid.
 
 ## Inspiration credits
 
@@ -22,9 +34,13 @@ The original idea for this project's sound set was inspired by:
   tested against
 - Google Gemini, used as a development aid during early planning
 
-These credits are for inspiration only. No assets from Valve, Source engine
-games, or the SourceSounds project are redistributed in this repository, in
-any commit, in any branch, or in any release artifact.
+These credits were originally for inspiration only, under a strict
+no-redistribution policy. That policy still holds for `boot.wav`,
+`wifi-connected.wav`, `battery-low.wav`, `charger-plugged.wav`, and
+`charger-unplugged.wav`. It no longer holds for
+`sounds/announce-time/*.wav`, which **are** real Valve/SourceSounds HEV-suit
+voice clips, committed to this repository — see the exception noted above and
+in [`sounds/announce-time/README.md`](sounds/announce-time/README.md).
 
 ## Open question: bundled audio
 

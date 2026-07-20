@@ -15,18 +15,7 @@ if [ "${ENABLE_BATTERY_LOW_SOUND:-true}" != "true" ]; then
 	exit 0
 fi
 
-find_battery_path() {
-	if [ -n "${BATTERY_SYSFS_PATH:-}" ]; then
-		echo "$BATTERY_SYSFS_PATH"
-		return 0
-	fi
-	for bat in /sys/class/power_supply/BAT*; do
-		[ -d "$bat" ] && echo "$bat" && return 0
-	done
-	return 1
-}
-
-battery_path="$(find_battery_path)" || {
+battery_path="$(lc_find_battery_path)" || {
 	lc_log error "no battery found under /sys/class/power_supply/BAT* (set BATTERY_SYSFS_PATH to override)"
 	exit 1
 }
@@ -53,7 +42,7 @@ is_charging=false
 if [ "$capacity" -le "$threshold" ] && [ "$is_charging" = false ]; then
 	if [ ! -e "$state_file" ]; then
 		lc_log info "battery low: ${capacity}% <= ${threshold}%, playing sound"
-		"${SCRIPT_DIR}/lambdaconsole-play" battery-low
+		lc_play_sound "${SOUND_BATTERY_LOW:?SOUND_BATTERY_LOW not set in $LAMBDACONSOLE_CONF}"
 		touch "$state_file"
 	fi
 elif [ "$capacity" -ge "$reset_at" ] || [ "$is_charging" = true ]; then

@@ -2,23 +2,22 @@
 
 Remaining work to get λConsole from scaffold to a published v0.1.0.
 
-## Blocking — only you can do this
+## Restructure — done
 
-- [ ] Pull the real scripts off the physical uConsole (scp/rsync) into a
-      throwaway `raw-import` branch, to see what mechanism each event
-      currently uses (systemd service? NM dispatcher, udev, or a polling
-      loop for wifi? upower, acpid, or sysfs polling for battery?).
-- [ ] While importing: check whether the real Valve/SourceSounds audio files
-      sit alongside the scripts on the device, and **exclude them from
-      staging entirely** — never `git add` them even once. `.gitignore`
-      after the fact doesn't undo git history.
-
-## Restructure
-
-- [ ] Reconcile the imported logic against the scaffold already in this
-      repo (`bin/`, `systemd/`, `networkmanager/dispatcher.d/`) — replace
-      whichever mechanism differs, wire everything through
-      `config/lambdaconsole.conf.example` and `lambdaconsole-play`.
+- [x] Reconciled the hand-hacked scripts that had been tried directly on the
+      device (`bin/boot.sh`, `charge-alert.sh`, `check-battery.sh`, hardcoded
+      to one user/home) back into the portable, config-driven scaffold: each
+      event is now a standalone script in `bin/` (`boot.sh`,
+      `wifi-connected.sh`, `battery-low.sh`, `announce-time.sh`,
+      `charger-plugged.sh`, `charger-unplugged.sh`), registered by
+      `install.sh` against its trigger and driven by
+      `config/lambdaconsole.conf.example` + `bin/lib/common.sh`. Dropped the
+      old `lambdaconsole-play <event>` indirection in favor of each script
+      calling `lc_play_sound` directly.
+- [x] Added charger-plugged/unplugged as a new event, triggered via a udev
+      rule (`udev/rules.d/99-lambdaconsole-charger.rules` →
+      `bin/charger-dispatch.sh`) rather than polling — see
+      `docs/TRIGGER-MECHANISMS.md`.
 
 ## Test on the reference device (Rex's Trixie build)
 
@@ -27,6 +26,14 @@ Remaining work to get λConsole from scaffold to a published v0.1.0.
 
 ## Publish
 
+- [ ] **Decide on `sounds/announce-time/*.wav`.** These are real Valve/HEV
+      voice clips, committed deliberately (see `NOTICE.md` and
+      `sounds/announce-time/README.md`), which reverses this project's
+      normal no-real-audio policy for that one directory. Before making the
+      repo public: either accept the redistribution risk, strip the real
+      audio from git history and ship placeholders like the other events,
+      or find another resolution (freely-licensed replacement, separate
+      private branch/release, etc).
 - [ ] Tag `v0.1.0`, make the repo public.
 - [ ] Seed `docs/COMPATIBILITY.md` with the one confirmed row (Rex's Trixie
       build).

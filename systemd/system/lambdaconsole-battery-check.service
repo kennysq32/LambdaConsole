@@ -3,4 +3,4 @@ Description=Check uConsole battery level and play low-battery sound if needed
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/lib/lambdaconsole/lambdaconsole-battery-check
+ExecStart=/usr/local/lib/lambdaconsole/battery-low.sh

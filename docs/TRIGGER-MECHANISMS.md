@@ -1,6 +1,6 @@
 # Trigger mechanisms
 
-This project fires three events. For each, here's the mechanism used, the
+This project fires several events. For each, here's the mechanism used, the
 alternatives considered, and why they were set aside for v1 — useful context
 if you're proposing support for an OS image where the default doesn't work.
 
@@ -27,7 +27,9 @@ Alternatives considered:
 
 - **udev rules** — fire on device add/remove (interface appearing/disappearing),
   not on "associated and got an IP." Wrong abstraction level for "wifi
-  connected"; not used.
+  connected"; not used here (though it's the right fit for the
+  charger-plugged/unplugged trigger below, where the kernel event *is* the
+  state change we care about).
 - **wpa_supplicant action scripts** (`wpa_cli -a`) — the right fallback for
   minimal/headless images that manage wifi directly via wpa_supplicant
   instead of NetworkManager. **Not implemented in v1** since the reference
@@ -65,3 +67,33 @@ environment. The check script maintains a small state file under
 `/run/lambdaconsole/` so the sound fires once per threshold crossing rather
 than on every poll tick, resetting once capacity recovers (with
 configurable hysteresis) or charging starts.
+
+## Charger plugged/unplugged → udev rule
+
+`udev/rules.d/99-lambdaconsole-charger.rules`, installed to
+`/etc/udev/rules.d/`, matching `SUBSYSTEM=="power_supply", ACTION=="change"`
+and running `bin/charger-dispatch.sh`.
+
+Unlike wifi, this *is* the right fit for a udev rule: plugging/unplugging a
+charger is a kernel-level power-supply event, not something layered on top
+by a userspace network daemon. The tradeoff is that the kernel fires
+`change` on more than just AC-present toggling (e.g. capacity ticking down
+while already discharging also emits it), so `charger-dispatch.sh` re-reads
+`status` from the same sysfs path used by the battery-low trigger
+(`BATTERY_SYSFS_PATH` override applies to both) and diffs it against a
+last-seen value in `/run/lambdaconsole/charger-last-status`, only handing
+off to `bin/charger-plugged.sh` / `bin/charger-unplugged.sh` on an actual
+`Charging` <-> `Discharging` transition. The first check after boot/install
+never fires a sound, since there's no prior state to diff against yet.
+
+Alternative considered:
+
+- **Polling timer** (same shape as the battery-low trigger) — simpler (one
+  less trigger mechanism in the codebase) but adds latency and constant
+  wakeups for something the kernel already reports as a discrete event.
+  Not used since udev is a lower-cost, more precise fit here.
+
+Operational note: udev `RUN+=` scripts run as root with a minimal
+environment and are killed if they run too long, so `charger-dispatch.sh`
+and the per-event scripts it hands off to must stay fast — playing a short
+wav via `lc_run_as_audio_user` (see `bin/lib/common.sh`) comfortably fits.

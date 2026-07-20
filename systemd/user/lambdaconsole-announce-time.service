@@ -4,7 +4,7 @@ After=pipewire.service pipewire-pulse.service wireplumber.service pulseaudio.ser
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/lib/lambdaconsole/lambdaconsole-announce-time
+ExecStart=/usr/local/lib/lambdaconsole/announce-time.sh
 
 [Install]
 WantedBy=default.target
